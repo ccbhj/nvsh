@@ -380,6 +380,9 @@ start_session_lsp = function(sess)
   local client_id = vim.lsp.start({
     name = "nvsh_lsp",
     root_dir = sess.cwd,
+    flags = {
+      debounce_text_changes = 10,
+    },
     cmd = function(dispatchers)
       sess.lsp.dispatchers = dispatchers
       local closing = false
