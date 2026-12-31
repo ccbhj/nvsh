@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+  XDG_CONFIG_HOME: /tmp/nvsh_empty_xdg
+  XDG_STATE_HOME: /tmp/nvsh_empty_xdg
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Neovim (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          curl -fsSL https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz -o /tmp/nvim.tar.gz
+          sudo tar -C /opt -xzf /tmp/nvim.tar.gz
+          echo "/opt/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Install Neovim (macOS)
+        if: runner.os == 'macOS'
+        run: brew install neovim
+
+      - name: Show versions
+        run: |
+          rustc --version
+          nvim --version | head -n 1
+
+      - name: Check Lua syntax
+        run: |
+          nvim --headless -u NONE -c 'lua for _, f in ipairs(vim.fn.glob("lua/nvsh/*.lua", false, true)) do assert(loadfile(f)) end; print("LUA_OK")' -c 'qa!'
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Unit tests
+        run: cargo test --lib
+
+      - name: Integration & property tests
+        run: |
+          cargo test \
+            --test cli_headless \
+            --test domain_buffer_structure \
+            --test domain_extensibility_scope \
+            --test domain_modes_lifecycle \
+            --test domain_navigation_extraction \
+            --test domain_prompt_lsp \
+            --test posix_conformance \
+            --test property_invariants
+
+      - name: Workspace tests (serial)
+        run: cargo test --test domain_workspace -- --test-threads=1

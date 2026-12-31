@@ -1,0 +1,27 @@
+[package]
+name = "nvsh"
+version = "0.1.0"
+edition = "2024"
+description = "A Rust interactive shell powered by Neovim (ext_linegrid + Lua bridge), brush-core, and on-demand PTY passthrough"
+license = "MIT"
+repository = "https://github.com/ccbhj/nvsh"
+homepage = "https://github.com/ccbhj/nvsh"
+readme = "README.md"
+keywords = ["shell", "neovim", "vim", "terminal", "bash"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+alacritty_terminal = "0.26"
+anyhow = "1"
+brush-builtins = "0.3"
+brush-core = "0.6"
+brush-parser = "0.5"
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.29"
+libc = "0.2"
+rmpv = "1.3"
+tokio = { version = "1", features = ["full"] }
+vte = "0.15"
+
+[dev-dependencies]
+proptest = "1"
