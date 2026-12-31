@@ -14,7 +14,15 @@
 
 ## Install
 
-Install from GitHub with Cargo:
+Download a prebuilt archive from [GitHub Releases](https://github.com/ccbhj/nvsh/releases) (macOS arm64/x86_64 and Linux x86_64/arm64), then verify the checksum and install `nvsh`:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf nvsh-<version>-<target>.tar.gz
+install -m 0755 nvsh-<version>-<target>/nvsh /usr/local/bin/nvsh
+```
+
+Or install from GitHub with Cargo:
 
 ```sh
 cargo install --git https://github.com/ccbhj/nvsh

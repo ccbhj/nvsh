@@ -66,7 +66,14 @@
 
 ## 安装
 
-使用 Cargo 从 GitHub 安装：
+从 [GitHub Releases](https://github.com/ccbhj/nvsh/releases) 下载对应平台的预编译包（支持 macOS arm64/x86_64 和 Linux x86_64/arm64），解压后安装：
+
+```sh
+tar -xzf nvsh-<version>-<target>.tar.gz
+install -m 0755 nvsh-<version>-<target>/nvsh /usr/local/bin/nvsh
+```
+
+或使用 Cargo 从 GitHub 安装：
 
 ```sh
 cargo install --git https://github.com/ccbhj/nvsh
@@ -151,7 +158,6 @@ vim.opt.smartcase = true
 - Lua 配置格式与 `_G.nvsh` API 仍可能调整。
 - 暂不支持 Windows。
 - 部分终端与第三方 Neovim 插件组合的边角问题仍在修复。
-- 暂未发布预编译二进制，目前需使用 Cargo 安装或从源码构建。
 
 本地运行完整校验套件：
 

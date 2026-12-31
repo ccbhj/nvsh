@@ -66,7 +66,14 @@ Most shells use a line editor with a partial `vi-mode` for the current command a
 
 ## Install
 
-Install from GitHub with Cargo:
+Download a prebuilt binary from [GitHub Releases](https://github.com/ccbhj/nvsh/releases) (macOS arm64/x86_64 and Linux x86_64/arm64), then extract and install it:
+
+```sh
+tar -xzf nvsh-<version>-<target>.tar.gz
+install -m 0755 nvsh-<version>-<target>/nvsh /usr/local/bin/nvsh
+```
+
+Or install from GitHub with Cargo:
 
 ```sh
 cargo install --git https://github.com/ccbhj/nvsh
@@ -151,7 +158,6 @@ Known limits before 1.0:
 - The Lua config shape and `_G.nvsh` API may change.
 - Windows is not supported yet.
 - Edge cases across terminals and third-party Neovim plugins are still being fixed.
-- Prebuilt binaries are not published yet. Install with Cargo or build from source.
 
 Run the local verification suite:
 

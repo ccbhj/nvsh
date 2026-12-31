@@ -14,7 +14,15 @@
 
 ## 安装
 
-使用 Cargo 从 GitHub 安装：
+从 [GitHub Releases](https://github.com/ccbhj/nvsh/releases) 下载对应平台的预编译包（支持 macOS arm64/x86_64 和 Linux x86_64/arm64），校验后安装：
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf nvsh-<version>-<target>.tar.gz
+install -m 0755 nvsh-<version>-<target>/nvsh /usr/local/bin/nvsh
+```
+
+或使用 Cargo 从 GitHub 安装：
 
 ```sh
 cargo install --git https://github.com/ccbhj/nvsh
