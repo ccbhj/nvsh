@@ -644,17 +644,12 @@ start_session_lsp = function(sess)
           pcall(vim.lsp.semantic_tokens.enable, true, { bufnr = bufnr, client_id = client.id })
         end
         apply_st_debounce()
-        vim.schedule(apply_st_debounce)
-        vim.api.nvim_create_autocmd("LspAttach", {
-          buffer = bufnr,
-          once = true,
-          callback = function(args)
-            if args.data and args.data.client_id == client.id then
-              apply_st_debounce()
-              vim.schedule(apply_st_debounce)
-            end
-          end,
-        })
+        -- Neovim 0.13 initializes Capability instances in a vim.schedule queued AFTER on_attach,
+        -- so a nested vim.schedule guarantees STHighlighter.active[bufnr] exists before setting debounce.
+        vim.schedule(function()
+          apply_st_debounce()
+          vim.schedule(apply_st_debounce)
+        end)
       end
     end,
   }, {
