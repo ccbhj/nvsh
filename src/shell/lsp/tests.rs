@@ -10,10 +10,6 @@ use tokio::sync::mpsc;
 use crate::shell::ShellEngine;
 use crate::types::{PromptTextEdit, ShellEvent, ShellRequest, TermSize};
 
-use super::complete::*;
-use super::diagnose::*;
-use super::format::*;
-use super::hover::*;
 use super::*;
 
     fn unique_temp_dir(label: &str) -> PathBuf {

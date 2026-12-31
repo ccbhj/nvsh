@@ -5,7 +5,6 @@ edition = "2024"
 description = "A Rust interactive shell powered by Neovim (ext_linegrid + Lua bridge), brush-core, and on-demand PTY passthrough"
 license = "MIT"
 repository = "https://github.com/ccbhj/nvsh"
-homepage = "https://github.com/ccbhj/nvsh"
 readme = "README.md"
 keywords = ["shell", "neovim", "vim", "terminal", "bash"]
 categories = ["command-line-utilities"]

@@ -339,12 +339,18 @@ impl PtySession {
         };
         let mut master_raw: libc::c_int = -1;
         let mut slave_raw: libc::c_int = -1;
-        let mut ws = libc::winsize {
+        let ws = libc::winsize {
             ws_row: size.rows,
             ws_col: size.cols,
             ws_xpixel: 0,
             ws_ypixel: 0,
         };
+        #[cfg(target_os = "linux")]
+        let ws_ptr: *const libc::winsize = &ws;
+        #[cfg(not(target_os = "linux"))]
+        let mut ws = ws;
+        #[cfg(not(target_os = "linux"))]
+        let ws_ptr: *mut libc::winsize = &mut ws;
 
         let rc = unsafe {
             libc::openpty(
@@ -352,7 +358,7 @@ impl PtySession {
                 &mut slave_raw,
                 std::ptr::null_mut(),
                 std::ptr::null_mut(),
-                &mut ws,
+                ws_ptr,
             )
         };
         if rc != 0 {
