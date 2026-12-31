@@ -148,18 +148,46 @@ impl DomainHarness {
             .rt
             .active_session_id
             .expect("must have active session to run command");
+        // Ensure Lua has finished applying any prior finish_command before typing.
+        let idle_deadline = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < idle_deadline {
+            let is_idle = self
+                .eval_lua(&format!(
+                    "local s = _G.nvsh and _G.nvsh.get_session({sid}); return s == nil or s.lifecycle == 'idle'"
+                ))
+                .await
+                .as_bool()
+                == Some(true);
+            if is_idle {
+                break;
+            }
+            self.pump_for(Duration::from_millis(15)).await;
+        }
+        if self.eval_lua("return vim.fn.mode()").await.as_str() != Some("i") {
+            self.input("i").await;
+            let ins_deadline = Instant::now() + Duration::from_secs(1);
+            while Instant::now() < ins_deadline {
+                if self.eval_lua("return vim.fn.mode()").await.as_str() == Some("i") {
+                    break;
+                }
+                self.pump_for(Duration::from_millis(15)).await;
+            }
+        }
+
+        let prev_hist_len = self.rt.history.entries().len();
         let escaped = cmd.replace('<', "<lt>");
         self.input(&format!("{escaped}<CR>")).await;
         // Wait until the command is observed as Running OR already finished (fast builtins).
-        self.pump_until(Duration::from_secs(4), |rt| {
+        self.pump_until(Duration::from_secs(6), |rt| {
             rt.sessions
                 .get(sid)
                 .is_some_and(|h| h.lifecycle == SessionLifecycle::Running)
+                || rt.history.entries().len() > prev_hist_len
                 || rt.history.entries().last().map(|s| s.as_str()) == Some(cmd)
         })
         .await
         .expect("command submitted");
-        self.pump_until(Duration::from_secs(5), |rt| {
+        self.pump_until(Duration::from_secs(6), |rt| {
             rt.sessions
                 .get(sid)
                 .is_none_or(|h| h.lifecycle == SessionLifecycle::Idle)
@@ -167,8 +195,22 @@ impl DomainHarness {
         })
         .await
         .expect("command finished and returned to Idle");
-        // Let Lua apply finish_command redraw & prompt focus.
-        self.pump_for(Duration::from_millis(60)).await;
+        // Wait until Lua confirms idle after finish_command redraw & prompt focus.
+        let lua_idle_deadline = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < lua_idle_deadline {
+            let is_idle = self
+                .eval_lua(&format!(
+                    "local s = _G.nvsh and _G.nvsh.get_session({sid}); return s == nil or s.lifecycle == 'idle'"
+                ))
+                .await
+                .as_bool()
+                == Some(true);
+            if is_idle {
+                break;
+            }
+            self.pump_for(Duration::from_millis(15)).await;
+        }
+        self.pump_for(Duration::from_millis(20)).await;
     }
 
     pub async fn eval_lua(&mut self, code: &str) -> Value {

@@ -632,15 +632,29 @@ start_session_lsp = function(sess)
         pcall(vim.lsp.completion.enable, true, client.id, bufnr, {
           autotrigger = S.user_config.lsp.autotrigger,
         })
-        if type(vim.lsp.semantic_tokens._start) == "function" then
-          pcall(vim.lsp.semantic_tokens._start, bufnr, client.id, 10)
-        end
-        vim.schedule(function()
+        local function apply_st_debounce()
           local st = vim.lsp.semantic_tokens.__STHighlighter
           if st and st.active and st.active[bufnr] then
             st.active[bufnr].debounce = 10
           end
-        end)
+        end
+        if type(vim.lsp.semantic_tokens._start) == "function" then
+          pcall(vim.lsp.semantic_tokens._start, bufnr, client.id, 10)
+        elseif type(vim.lsp.semantic_tokens.enable) == "function" then
+          pcall(vim.lsp.semantic_tokens.enable, true, { bufnr = bufnr, client_id = client.id })
+        end
+        apply_st_debounce()
+        vim.schedule(apply_st_debounce)
+        vim.api.nvim_create_autocmd("LspAttach", {
+          buffer = bufnr,
+          once = true,
+          callback = function(args)
+            if args.data and args.data.client_id == client.id then
+              apply_st_debounce()
+              vim.schedule(apply_st_debounce)
+            end
+          end,
+        })
       end
     end,
   }, {
